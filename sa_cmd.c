@@ -200,18 +200,32 @@ VNA_SHELL_FUNCTION(cmd_measure)
 #ifdef __NOISE_FIGURE__
                                  "nf_tinysa|nf_store|nf_validate|nf_amp|"
 #endif
-                                 "linear";
+                                 "linear"
+#ifdef __CONTINUUM__
+                                 "|noise_meter"
+#endif
+                                 ;
   static const uint8_t meas_values[] = {0, 1, 2, 2, 2, 0, 1, 2, 3, 0, 2,
 #ifdef __NOISE_FIGURE__
                                         1, 0, 0, 1,
 #endif
-                                        0};
+                                        0
+#ifdef __CONTINUUM__
+                                        , 1
+#endif
+                                       };
   int m = argc && !MODE_OUTPUT(setting.mode) ? get_str_index(argv[0], cmd_meas) : -1;   // only in the spectrum analyzer, as the menu
   if (m < 0 || argc - 1 < meas_values[m]) {
     usage_printf("measure %s [value]..\r\n", cmd_meas);
     return;
   }
+#ifdef __CONTINUUM__
   if (m == sizeof(meas_values) - 1)
+    m = M_CONTINUUM;
+  else if (m == sizeof(meas_values) - 2)
+#else
+  if (m == sizeof(meas_values) - 1)
+#endif
     m = M_LINEARITY;
   ui_measure(m, argc - 1, argv + 1);
 }

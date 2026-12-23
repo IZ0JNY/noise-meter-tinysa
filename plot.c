@@ -1439,10 +1439,21 @@ draw_all_cells(bool flush_markmap)
 //  STOP_PROFILE
 }
 
+#ifdef __CONTINUUM__
+#include "continuum.c"
+#endif
+
 void
 draw_all(bool flush)
 {
   if (isFullScreenMode()) return;
+#ifdef __CONTINUUM__
+  if (CONTINUUM_ON && area_width) {     // its own page instead of the traces
+    if (redraw_request & (REDRAW_AREA | REDRAW_CELLS))
+      continuum_draw(redraw_request & REDRAW_AREA);
+    redraw_request &= ~(REDRAW_AREA | REDRAW_CELLS | REDRAW_MARKER | REDRAW_TRIGGER);
+  }
+#endif
 #ifdef __LEVEL_METER__
   level_text[0] = 0;    // Clear level text
 #ifdef TINYSA4

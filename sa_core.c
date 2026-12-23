@@ -6090,7 +6090,7 @@ static volatile int dummy;
   // The zero-span x axis represents the sweep that just completed. Recompute
   // its tuple every time; update_grid_if_changed() suppresses redraws while
   // the exact grid geometry remains unchanged.
-  if (FREQ_IS_CW())
+  if (FREQ_IS_CW() && !CONTINUUM_ON)
     update_grid_if_changed();
   // Not possible reduce sweep time, it minimum!
   if (setting.sweep_time_us < setting.actual_sweep_time_us && setting.additional_step_delay_us == 0){
@@ -6135,6 +6135,25 @@ static volatile int dummy;
   if (MODE_OUTPUT(setting.mode) && (sweep_mode & SWEEP_ENABLE) )                            // Sweep time is calculated, we can sweep again in output mode
     goto again;                                             // Keep repeating sweep loop till user aborts by input
 
+
+#ifdef __CONTINUUM__
+  if (CONTINUUM_ON) {
+    static struct { freq_t f; uint32_t rbw; int atten; float gain; bool lna; } used, now;
+    static systime_t last_time;
+    now.f = getFrequency(0);
+    now.rbw = actual_rbw_x10;
+    now.atten = setting.attenuate_x2;
+    now.gain = setting.external_gain;
+    now.lna = setting.extra_lna;
+    const systime_t t = chVTGetSystemTimeX();
+    if (memcmp(&used, &now, sizeof(now)) || setting.scan_after_dirty[TRACE_ACTUAL] <= 1) {
+      used = now;                       // the first sweep still settles, do not use it
+      continuum_restart();
+    } else if (FREQ_IS_CW())
+      continuum_add(measured[TRACE_ACTUAL], sweep_points, (t - last_time) / (float)CH_CFG_ST_FREQUENCY);
+    last_time = t;
+  }
+#endif
 
   // --------------------- set tracking markers from maximum table and find max/min -----------------
 

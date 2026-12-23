@@ -1687,6 +1687,9 @@ const menuitem_t  menu_highoutputmode[];
 const menuitem_t  menu_mode[];
 static const menuitem_t  menu_modulation[];
 static const menuitem_t  menu_top[];
+#ifdef __CONTINUUM__
+static const menuitem_t  menu_continuum[];
+#endif
 #ifdef __TRIGGER_TRACE__
 static const menuitem_t  menu_trigger_level[];
 #endif
@@ -3401,6 +3404,23 @@ validate:
     case M_BANDS:
       menu_push_submenu(menu_band_select);
       goto leave;
+      break;
+#endif
+#ifdef __CONTINUUM__
+    case M_CONTINUUM:                             // noise power against time, on the IF of a transverter
+    {
+      freq_t cw = FREQ_IS_CW() ? get_sweep_frequency(ST_CW) : 144000000;
+      reset_settings(setting.mode);
+      markers[0].enabled = M_DISABLED;
+      set_sweep_frequency(ST_CW, cw);
+      measure_keypad(KM_CW, "IF frequency");
+      setting.auto_attenuation = false;           // the gain must not change by itself
+      set_attenuation(0);
+      set_extra_lna(true);
+      set_RBW(8500);                              // the widest: more noise power, less scatter
+      continuum_restart();
+      redraw_request |= REDRAW_AREA;
+    }
       break;
 #endif
 #ifdef __FFT_DECONV__
@@ -5515,6 +5535,40 @@ static const menuitem_t menu_measure_noise_figure[] =
 };
 #endif
 
+#ifdef __CONTINUUM__
+enum { CONT_ZERO, CONT_MAX, CONT_SPEED, CONT_AUTOSCALE, CONT_SCALE };
+static UI_FUNCTION_ADV_CALLBACK(menu_continuum_acb)
+{
+  (void)item;
+  if (b) {
+    if (data == CONT_SPEED) b->param_1.text = continuum_speed_name();
+    if (data == CONT_AUTOSCALE) b->icon = CHECK_ICON(cont_autoscale);
+    if (data == CONT_SCALE) b->param_1.f = continuum_scale();
+    return;
+  }
+  switch (data) {
+    case CONT_ZERO:      continuum_zero(); break;
+    case CONT_MAX:       continuum_reset_max(); break;
+    case CONT_SPEED:     continuum_set_speed(cont_speed + 1); break;
+    case CONT_AUTOSCALE: cont_autoscale = !cont_autoscale; break;
+    case CONT_SCALE:     continuum_next_scale(); break;
+  }
+  redraw_request |= REDRAW_AREA;
+}
+
+static const menuitem_t menu_continuum[] = {
+  { MT_ADV_CALLBACK,          CONT_ZERO,      "ZERO",               menu_continuum_acb },
+  { MT_ADV_CALLBACK,          CONT_MAX,       "MAX\nRESET",         menu_continuum_acb },
+  { MT_ADV_CALLBACK,          CONT_SPEED,     "SPEED\n\b%s",        menu_continuum_acb },
+  { MT_ADV_CALLBACK,          CONT_AUTOSCALE, "AUTO\nSCALE",        menu_continuum_acb },
+  { MT_ADV_CALLBACK,          CONT_SCALE,     "SCALE\n\b%b.1fdB/",   menu_continuum_acb },
+  { MT_KEYPAD,                KM_CW,          "IF FREQ\n\b%s",      NULL },
+  { MT_ADV_CALLBACK | MT_LOW, 0,              "LNA",                menu_extra_lna_acb },
+  { MT_ADV_CALLBACK,          M_OFF,          "STOP",               menu_measure_acb },
+  { MT_NONE, 0, NULL, menu_back} // next-> menu_back
+};
+#endif
+
 static const menuitem_t menu_measure2[] = {
   { MT_ADV_CALLBACK,            M_AM,           "AM",           menu_measure_acb},
   { MT_ADV_CALLBACK,            M_FM,           "FM",           menu_measure_acb},
@@ -5545,6 +5599,9 @@ static const menuitem_t menu_measure[] = {
   { MT_ADV_CALLBACK,            M_SNR,        "SNR",            menu_measure_acb},
   { MT_ADV_CALLBACK,            M_PASS_BAND,  "-3dB\nWIDTH",    menu_measure_acb},
   { MT_ADV_CALLBACK,            M_WIDTH,   "OCCUPIED\nWIDTH",menu_measure_acb},
+#ifdef __CONTINUUM__
+  { MT_ADV_CALLBACK | MT_LOW,   M_CONTINUUM,  "NOISE\nMETER",  menu_measure_acb},
+#endif
   { MT_SUBMENU,  0,             S_RARROW" MORE",                menu_measure2},
   { MT_NONE,   0, NULL, menu_back} // next-> menu_back
 };
@@ -6870,6 +6927,10 @@ redraw_cal_status:
       : (measurement < M_NF_TINYSA 
         ? menu_measure2 
         : menu_measure_noise_figure);
+#ifdef __CONTINUUM__
+    if (measurement == M_CONTINUUM)
+      measurement_menuitem = menu_continuum;
+#endif
     y = add_quick_menu(y += YSTEP, (menuitem_t *)measurement_menuitem);
   }
 
@@ -8252,6 +8313,17 @@ ui_process_normal_lever(void)
     }
     else
 #endif
+#ifdef __CONTINUUM__
+    if (CONTINUUM_ON) {
+      if (status & EVT_BUTTON_SINGLE_CLICK) {
+        menu_current_level = 0;
+        menu_push_submenu(menu_continuum);
+      } else {
+        continuum_set_speed(cont_speed + (status & EVT_UP ? 1 : -1));
+        redraw_request |= REDRAW_AREA;
+      }
+    } else
+#endif
     if (status & EVT_BUTTON_SINGLE_CLICK) {
       ui_mode_menu();
     } else {
@@ -9009,6 +9081,17 @@ void ui_process_touch(void)
 #endif
       if (touch_quick_menu(touch_x, touch_y))
         break;
+#ifdef __CONTINUUM__
+      if (CONTINUUM_ON && touch_x >= OFFSETX && touch_y < HEIGHT - 10) {
+        touch_wait_release();
+        if (continuum_touch(touch_x, touch_y))
+          break;
+        selection = -1;
+        menu_current_level = 0;
+        menu_push_submenu(menu_continuum);
+        break;
+      }
+#endif
       // Try drag marker
       if (touch_pickup_marker(touch_x, touch_y))
         break;

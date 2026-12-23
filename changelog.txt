@@ -1,3 +1,7 @@
+DC-Lab 2026-12-23 on V1.4354, for all tinySA Ultra models
+- MEASURE > NOISE METER: the noise power on the IF of a transverter against time, to peak a feed or a dish on the Sun or the Moon. The level in dB relative to ZERO in large digits, an arrow while it rises or falls, the maximum reached and the distance to it. SPEED sets FAST, MEDIUM or SLOW averaging (0.3, 1 or 5 s), also with the jog switch. AUTO SCALE fits the chart, SCALE sets a fixed scale. Starts at 144 MHz, RBW 850 kHz, LNA on, attenuation fixed at 0 dB
+- Console: "measure noise_meter {frequency}"
+
 V1.4354 2026-12-13 For all tinySA Ultra models
 - LEVEL > TRIGGER > EXTERNAL: a sweep starts on a positive pulse (2.0 to 3.3 V) on the audio jack, so several tinySA fed from one pulse source sweep together. While EXTERNAL is selected LISTEN and BEEP give no sound
 - With EXTERNAL and an INTERVAL, every point is measured on its own pulse and a pause in the pulses starts the next sweep, so all units measure the same point on the same pulse. Under EXT: the status panel shows the time a point needs, the shortest INTERVAL possible: a shorter INTERVAL is set to 0

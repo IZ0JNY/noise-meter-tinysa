@@ -121,6 +121,7 @@
 #define __BURST__                 // Burst modulation: TIM8 on PB9 keys the OOK of the Si4468 (GPIO1, normally CTS)
 #define __EXT_TRIGGER__           // Trigger EXTERNAL: a rising edge on the audio jack (PA4, EXTI4) starts each sweep
 #define __PULSE_CAL__             // PULSE CAL: the TCXO against pulses of a known period on the audio jack (pulse_cal.c)
+#define __CONTINUUM__             // NOISE METER measurement (continuum): noise power against time (continuum.c)
 #define __UI_OFF__                // ui off: no LCD drawing while a PC is in control, a touch gives the UI back
 // #define DIRECT_CORRECTION        // Not enough space for config in one flash page.
 #define DB_PER_DEGREE_BELOW               0.056
@@ -2000,9 +2001,26 @@ void interpolate_maximum(int m);
 void calibrate_modulation(int modulation, int8_t *correction);
 
 enum {
-  M_OFF, M_IMD, M_OIP3, M_PHASE_NOISE, M_SNR, M_PASS_BAND, M_WIDTH, M_AM, M_FM, M_THD, M_CP, M_NF_TINYSA, M_NF_STORE, M_NF_VALIDATE, M_NF_AMPLIFIER, M_DECONV, M_LINEARITY, M_MAX
+  M_OFF, M_IMD, M_OIP3, M_PHASE_NOISE, M_SNR, M_PASS_BAND, M_WIDTH, M_AM, M_FM, M_THD, M_CP, M_NF_TINYSA, M_NF_STORE, M_NF_VALIDATE, M_NF_AMPLIFIER, M_DECONV, M_LINEARITY, M_CONTINUUM, M_MAX
 };
-#define MEASUREMENT_TEXT "OFF","HARM","OIP3","PN","SNR","PASS", "WIDTH","AM","FM","THD","CP","NF T","NF S","NF V","NF A", "DECONF", "LIN"
+#define MEASUREMENT_TEXT "OFF","HARM","OIP3","PN","SNR","PASS", "WIDTH","AM","FM","THD","CP","NF T","NF S","NF V","NF A", "DECONF", "LIN", "NOISE"
+#ifdef __CONTINUUM__
+#define CONTINUUM_ON      (setting.measurement == M_CONTINUUM)
+extern uint8_t cont_speed;
+extern bool    cont_autoscale;
+extern uint8_t cont_scale;
+void continuum_restart(void);
+void continuum_zero(void);
+void continuum_reset_max(void);
+void continuum_set_speed(int s);
+void continuum_next_scale(void);
+void continuum_add(const float *data, int count, float dt);
+bool continuum_touch(int x, int y);
+const char *continuum_speed_name(void);
+float continuum_scale(void);
+#else
+#define CONTINUUM_ON      false
+#endif
 
 enum {
   T_AUTO, T_NORMAL, T_SINGLE, T_DONE, T_UP, T_DOWN, T_MODE, T_PRE, T_POST, T_MID, T_BEEP, T_AUTO_SAVE,
