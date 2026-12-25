@@ -2,6 +2,8 @@
 
 Firmware modified by DC-Lab, version v1.4-356, 25 December 2026. Unofficial version: the original firmware is by Erik Kaashoek and the other tinySA authors.
 
+![The tinySA Ultra+ with the Noise Meter page open](tinysa-noise-meter-photo.jpg)
+
 ## The change in short
 
 Why do it? Because all you need to carry is a small, battery-powered instrument and a single cable. Connect it to the IF output of your setup and measure on the spot, right at the dish: move the feed and see straight away how it's doing.
@@ -37,7 +39,7 @@ Here the signal has just fallen: number and arrow are red, MAX remembers +2.17 d
 
 ## How to use it
 
-1. Connect the IF output of the transverter to the RF input of the tinySA. First check that there is no DC voltage on the connector and that the transverter cannot go into transmit.
+1. Connect the IF output of the transverter to the RF input of the tinySA. First check that there is no DC voltage on the connector and that the transverter cannot go into transmit. The input limits are printed on the instrument: +6 dBm and 5 V DC.
 2. Point the dish at the Sun and leave tracking on.
 3. Tap **Noise Meter** on the start screen. The page opens at 144 MHz.
 4. Wait a few seconds and tap **ZERO**.

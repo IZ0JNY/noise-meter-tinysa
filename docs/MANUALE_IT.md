@@ -2,6 +2,8 @@
 
 Firmware modificato da DC-Lab, versione v1.4-356, 25 dicembre 2026. Versione non ufficiale: il firmware originale è di Erik Kaashoek e degli altri autori di tinySA.
 
+![Il tinySA Ultra+ con la pagina Noise Meter aperta](tinysa-noise-meter-photo.jpg)
+
 ## La modifica in breve
 
 Perché farlo? Perché così ti porti dietro uno strumento piccolo, a batteria, con un solo cavetto. Lo colleghi all'uscita IF del tuo setup e misuri al volo, lì davanti alla parabola: sposti il feed e vedi subito come va.
@@ -37,7 +39,7 @@ Qui il segnale è appena sceso: numero e freccia sono rossi, MAX ricorda +2,17 d
 
 ## Come si usa
 
-1. Collega l'uscita IF del transverter all'ingresso RF del tinySA. Prima controlla che sul connettore non ci sia tensione continua e che il transverter non possa andare in trasmissione.
+1. Collega l'uscita IF del transverter all'ingresso RF del tinySA. Prima controlla che sul connettore non ci sia tensione continua e che il transverter non possa andare in trasmissione. Sullo strumento sono indicati i limiti dell'ingresso: +6 dBm e 5 V in continua.
 2. Punta la parabola sul Sole e lascia attivo l'inseguimento.
 3. Tocca **Noise Meter** nella schermata iniziale. La pagina si apre a 144 MHz.
 4. Aspetta qualche secondo e tocca **ZERO**.

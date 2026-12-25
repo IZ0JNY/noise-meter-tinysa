@@ -4,6 +4,8 @@
 
 ### ⬇️ [Download the firmware, v1.4-356](https://github.com/IZ0JNY/noise-meter-tinysa/raw/main/firmware/tinySA4_NoiseMeter_v1.4-356.bin)
 
+![tinySA Ultra+ with the Noise Meter page open](docs/tinysa-noise-meter-photo.jpg)
+
 An unofficial firmware for the tinySA Ultra and Ultra+ with one more page: **Noise Meter**. It shows in real time how many dB the noise from the IF of a transverter changes, to peak the feed of a dish on the Sun.
 
 Why do it? Because all you need to carry is a small, battery-powered instrument and a single cable. Connect it to the IF output of your setup and measure on the spot, right at the dish: move the feed and see straight away how it's doing.
