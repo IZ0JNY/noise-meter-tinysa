@@ -1,0 +1,2 @@
+25d73a629ee72414b41028136ecb7b04ff85480f46ccf35a48379382029d3533  tinySA4_NoiseMeter_v1.4-356.bin
+16ad8d6c93ccd5fafe2dacd9ec7b52b2a291573b7ed3c65bfa748c24a12c55c1  ChibiOS-source-0cfe7f5.tar.xz

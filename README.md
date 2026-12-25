@@ -1,137 +1,48 @@
-tinySA - tiny Spectrum Analyzer
-==========================================================
+# Noise Meter for tinySA
 
-[![GitHub release](http://img.shields.io/github/release/erikkaashoek/tinySA.svg?style=flat)][release]
-[![CircleCI](https://circleci.com/gh/erikkaashoek/tinySA.svg?style=shield)](https://circleci.com/gh/erikkaashoek/tinySA)
+An unofficial firmware for the tinySA Ultra and Ultra+ with one more page: **Noise Meter**. It shows in real time how many dB the noise from the IF of a transverter changes, to peak the feed of a dish on the Sun.
 
-[release]: https://github.com/erikkaashoek/tinySA/releases
+Why do it? Because all you need to carry is a small, battery-powered instrument and a single cable. Connect it to the IF output of your setup and measure on the spot, right at the dish: move the feed and see straight away how it's doing.
 
-<div align="center">
-<img src="/doc/tinySA.jpg" width="480px">
-</div>
+![The Noise Meter page](docs/noise-meter.png)
 
-# About
+*What you see when the feed comes into alignment: the noise rises and the number turns green. Real screenshot, signal simulated on the bench.*
 
-tinySA is very tiny handheld Spectrum Analyzer (SA). It is
-standalone with lcd display, portable device with battery. This
-project aim to provide an useful instrument for the RF 
-enthusiast.
+**[Download the firmware](firmware/tinySA4_NoiseMeter_v1.4-356.bin)** · [Manual in English](docs/MANUAL_EN.md) · [Manuale in italiano](docs/MANUALE_IT.md) · [dc-lab.it](https://dc-lab.it/)
 
-This repository contains source of tinySA firmware.
+- Large dB number, green while rising and red while falling
+- Maximum always on screen, zero with one touch
+- Chart over time, automatic or fixed scale, three averaging speeds
+- Opens from the start screen at 144 MHz, any other IF can be set
 
-# Support
+Read the manual before installing: make a backup first. Tested only on an Ultra+ ZS407, hardware V0.5.4. Not for the tinySA basic. No warranty.
 
-General tinySA support questions should be posted here: https://groups.io/g/tinysa/messages
+## In italiano
 
-Use github issue list only for firmware bugs and preferrably cross post to: https://groups.io/g/tinysa/messages
+Firmware non ufficiale per tinySA Ultra e Ultra+ con una pagina in più, **Noise Meter**. Mostra in tempo reale di quanti dB cambia il rumore che esce dalla IF di un transverter, per ottimizzare l'illuminatore di una parabola sul Sole.
 
-## Prepare ARM Cross Tools
+Perché farlo? Perché così ti porti dietro uno strumento piccolo, a batteria, con un solo cavetto. Lo colleghi all'uscita IF del tuo setup e misuri al volo, lì davanti alla parabola: sposti il feed e vedi subito come va.
 
-The released firmware is built with **Arm GNU Toolchain 11.3.Rel1** (arm-none-eabi-gcc 11.3.1 20220712), on Windows the "GNU Tools ARM Embedded\11.3 2022.08" toolchain of ChibiStudio. Use exactly this version. Parts of the firmware depend on how fast the compiled code runs, and firmware built with other gcc versions is known to show noise or fail the self test (issues #70 and #152).
+Prima di installare leggi il [manuale](docs/MANUALE_IT.md) e fai la copia di sicurezza.
 
-All versions are on the [Arm GNU Toolchain downloads](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) page. Check the version in use with
+## Source code
 
-    $ arm-none-eabi-gcc --version
+This repository holds the complete source of the firmware, with the history of the official project. The base is the official [erikkaashoek/tinySA](https://github.com/erikkaashoek/tinySA) at commit `d17726a` (V1.4354). The published file is built from commit `ed33211`. The new page is in `continuum.c`.
 
-### MacOSX
+ChibiOS is a submodule. The exact version used is also in `firmware/ChibiOS-source-0cfe7f5.tar.xz`.
 
-Install the cross tools and the firmware updating tool.
+Build with Arm GNU Toolchain **11.3.Rel1**, as the author requires:
 
-    $ curl -LO https://developer.arm.com/-/media/Files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-darwin-x86_64-arm-none-eabi.tar.xz
-    $ sudo tar xfJ arm-gnu-toolchain-11.3.rel1-darwin-x86_64-arm-none-eabi.tar.xz -C /usr/local
-    $ PATH=/usr/local/arm-gnu-toolchain-11.3.rel1-darwin-x86_64-arm-none-eabi/bin:$PATH
-    $ brew install dfu-util
+```
+git clone --recurse-submodules <this repository>
+git checkout ed33211
+make TARGET=F303
+```
 
-### Linux (ubuntu)
+The original README is in [README_tinySA.md](README_tinySA.md).
 
-    $ wget https://developer.arm.com/-/media/Files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-x86_64-arm-none-eabi.tar.xz
-    $ sudo tar xfJ arm-gnu-toolchain-11.3.rel1-x86_64-arm-none-eabi.tar.xz -C /usr/local
-    $ PATH=/usr/local/arm-gnu-toolchain-11.3.rel1-x86_64-arm-none-eabi/bin:$PATH
-    $ sudo apt install -y dfu-util
+## Licence and credits
 
-## Fetch source code
+GNU GPL version 3 or later, see [LICENSE](LICENSE). The tinySA firmware is by Erik Kaashoek, based on the NanoVNA work of TAKAHASHI Tomohiro (edy555) and with contributions by Dmitry (DiSlord). ChibiOS is by Giovanni Di Sirio, FatFs by ChaN. Some radio files are by Silicon Laboratories. The Noise Meter page is by DC-Lab.
 
-Fetch source and submodule.
-
-    $ git clone https://github.com/erikkaashoek/tinySA.git
-    $ cd tinySA
-    $ git submodule update --init --recursive
-
-## Build
-
-Just make in the directory.
-
-    $ make
-
-For tinySA Ultra use this command
-
-    $ make TARGET="F303"
-
-### Build firmware using docker
-
-Using [this docker image](https://hub.docker.com/r/edy555/arm-embedded) and without installing arm toolchain, you can build the firmware. Note that this image has gcc 8.2, not the release toolchain (see above).
-
-    $ cd tinySA
-    $ docker run -it --rm -v $(PWD):/work edy555/arm-embedded:8.2 make
-
-## Flash firmware
-
-First, make device enter DFU mode by one of following methods.
-
-* Jumper BOOT0 pin at powering device
-* Select menu Config->DFU (needs recent firmware)
-
-Then, flash firmware using dfu-util via USB.
-
-    $ dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/ch.bin
-
-Or simply use make.
-
-    $ make flash
-
-### Update from the SD card (tinySA Ultra)
-
-The tinySA Ultra can install a new firmware from its SD card, without DFU:
-
-1. Copy the firmware `.bin` file to the root folder of the SD card, for example with STORAGE→USB DISK. Eject the drive when the copy is done.
-2. Select STORAGE→UPDATE FIRMWARE, pick the file and confirm with UPDATE.
-3. The tinySA checks the file, programs it in about 10 seconds and restarts. Do not switch it off or remove the SD card during the update. If the card is removed anyway, the update waits and continues when it is inserted again.
-
-Settings, calibration and presets are kept. The shell command `fwupdate {file}` checks a file without changing anything, `fwupdate {file} flash` installs it.
-
-Only firmware that contains the update header (from this version on) can be installed from the SD card; older versions and the tinySA basic firmware are refused. If an update is interrupted, the tinySA does not start: hold the jog button while switching on to enter DFU mode and flash the firmware with a PC as above.
-
-## Companion Tools
-
-There are several numbers of great companion PC tools from third-party.
-
-* [Soon to come](https://github.com/erikkaashoek/tinySA-Win) by Erik
-* [tinySASaver](https://github.com/erikkaashoek/tinySA-saver) by Erik
-
-## Documentation
-
-* [tinySA User Guide](https://tinySA.org/wiki/)
-
-## Reference
-
-* [Specification](https://tinysa.org/wiki/pmwiki.php?n=Main.Specification)
-* [Technical info](https://tinysa.org/wiki/pmwiki.php?n=Main.TechnicalDescription)
-
-## Note
-
-tinySA is a trademark owned by its respective owner. Unauthorized use the the name tinySA not permitted
-
-## Authorized Distributor
-
-* [See the Wiki](https://tinysa.org/wiki/pmwiki.php?n=Main.Buying)
-
-## Credit
-
-* [@erikkaashoek](https://github.com/erikkaashoek)
-
-### Contributors
-
-* [@edy555](https://github.com/edy555)
-* [@hugen79](https://github.com/hugen79)
-* [@cho45](https://github.com/cho45)
-* [@DiSlord](https://github.com/DiSlord/)
+DC-Lab is not connected with the tinySA authors. Report problems with this version here, not to them.
