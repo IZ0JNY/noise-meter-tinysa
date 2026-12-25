@@ -1250,6 +1250,26 @@ const uint8_t right_icons [] =
   _BMP16(0b0100000000000001),  //13
   _BMP16(0b0111111111111111),  //14
   _BMP16(0b0000000000000000),
+
+#ifdef __CONTINUUM__
+#define I_METER 4
+  _BMP16(0b0000000000000000),
+  _BMP16(0b0111111111111111),
+  _BMP16(0b0100000000000001),
+  _BMP16(0b1100000000000001),
+  _BMP16(0b1100001111100001),
+  _BMP16(0b1100110000011001),
+  _BMP16(0b0101000000010101),
+  _BMP16(0b0101000000100101),
+  _BMP16(0b0110000001000011),
+  _BMP16(0b0110000010000011),
+  _BMP16(0b1110000110000011),
+  _BMP16(0b1100000110000001),
+  _BMP16(0b1100000000000001),
+  _BMP16(0b0100000000000001),
+  _BMP16(0b0111111111111111),
+  _BMP16(0b0000000000000000),
+#endif
 };
 
 #define KP_X(x) (48*(x) + 2 + (LCD_WIDTH-BUTTON_WIDTH-192))
@@ -2279,7 +2299,7 @@ static UI_FUNCTION_ADV_CALLBACK(menu_mode_acb)
   (void)data;
   item = item_to_mode[item];
   if (b){
-    if (item == setting.mode)  {
+    if (item == setting.mode && !CONTINUUM_ON)  {
       b->param_1.text = "Return";
       b->bg = LCD_MENU_ACTIVE_COLOR;
       b->border = BUTTON_BORDER_FALLING | MENU_BUTTON_BORDER;
@@ -2288,7 +2308,10 @@ static UI_FUNCTION_ADV_CALLBACK(menu_mode_acb)
       b->param_1.text = "Switch";
     return;
   }
-  set_mode(item);
+  if (CONTINUUM_ON)
+    reset_settings(item);               // from the noise meter to a normal sweep: the mode can be the same
+  else
+    set_mode(item);
 //  draw_cal_status();
   switch (item) {
   case 0:
@@ -2310,6 +2333,55 @@ static UI_FUNCTION_ADV_CALLBACK(menu_mode_acb)
   }
   redraw_request |= REDRAW_CAL_STATUS;
 }
+
+#ifdef __CONTINUUM__
+static void start_noise_meter(freq_t f)
+{
+  reset_settings(M_LOW);
+  markers[0].enabled = M_DISABLED;
+  set_sweep_frequency(ST_CW, f);
+  setting.auto_attenuation = false;     // the gain must not change by itself
+  set_attenuation(0);
+  set_extra_lna(true);
+  set_RBW(8500);                        // the widest: more noise power, less scatter
+  continuum_restart();
+  redraw_request |= REDRAW_AREA;
+}
+
+// From the mode menu, in any mode: straight to the page, at the IF used last
+static UI_FUNCTION_ADV_CALLBACK(menu_noise_meter_acb)
+{
+  (void)item;
+  (void)data;
+  if (b) {
+    if (CONTINUUM_ON) {
+      b->bg = LCD_MENU_ACTIVE_COLOR;
+      b->border = BUTTON_BORDER_FALLING | MENU_BUTTON_BORDER;
+    }
+    return;
+  }
+  if (!CONTINUUM_ON) {                  // else return to the running measurement
+    markers_reset();
+    start_noise_meter(continuum_if);
+    set_measurement(M_CONTINUUM);
+  }
+  menu_move_back(true);
+  redraw_request |= REDRAW_CAL_STATUS;
+}
+
+// Leave the noise meter for the mode menu
+static UI_FUNCTION_ADV_CALLBACK(menu_noise_meter_exit_acb)
+{
+  (void)item;
+  (void)data;
+  if (b)
+    return;
+  reset_settings(M_LOW);
+  menu_current_level = 0;
+  selection = -1;
+  menu_push_submenu(menu_mode);
+}
+#endif
 
 // After a preset load: a generator preset starts with the output off, a mode change shows the menu of the new mode
 static void menu_preset_loaded(int old_mode)
@@ -3408,19 +3480,8 @@ validate:
 #endif
 #ifdef __CONTINUUM__
     case M_CONTINUUM:                             // noise power against time, on the IF of a transverter
-    {
-      freq_t cw = FREQ_IS_CW() ? get_sweep_frequency(ST_CW) : 144000000;
-      reset_settings(setting.mode);
-      markers[0].enabled = M_DISABLED;
-      set_sweep_frequency(ST_CW, cw);
+      start_noise_meter(FREQ_IS_CW() ? get_sweep_frequency(ST_CW) : continuum_if);
       measure_keypad(KM_CW, "IF frequency");
-      setting.auto_attenuation = false;           // the gain must not change by itself
-      set_attenuation(0);
-      set_extra_lna(true);
-      set_RBW(8500);                              // the widest: more noise power, less scatter
-      continuum_restart();
-      redraw_request |= REDRAW_AREA;
-    }
       break;
 #endif
 #ifdef __FFT_DECONV__
@@ -5564,7 +5625,7 @@ static const menuitem_t menu_continuum[] = {
   { MT_ADV_CALLBACK,          CONT_SCALE,     "SCALE\n\b%b.1fdB/",   menu_continuum_acb },
   { MT_KEYPAD,                KM_CW,          "IF FREQ\n\b%s",      NULL },
   { MT_ADV_CALLBACK | MT_LOW, 0,              "LNA",                menu_extra_lna_acb },
-  { MT_ADV_CALLBACK,          M_OFF,          "STOP",               menu_measure_acb },
+  { MT_ADV_CALLBACK,          0,              "EXIT",               menu_noise_meter_exit_acb },
   { MT_NONE, 0, NULL, menu_back} // next-> menu_back
 };
 #endif
@@ -5950,6 +6011,9 @@ const menuitem_t menu_mode[] = {
   { MT_FORM | MT_ADV_CALLBACK | MT_ICON,    I_LOW_OUTPUT+I_SINE,   "Signal Generator",     menu_mode_acb},
 //  { MT_FORM | MT_ADV_CALLBACK | MT_ICON,    I_HIGH_OUTPUT+I_GEN,    "%s to HIGH out",    menu_mode_acb},
   { MT_FORM | MT_ADV_CALLBACK | MT_ICON,    I_CONNECT+I_GEN,        "Calibration Output: %s",   menu_sreffer_acb},
+#ifdef __CONTINUUM__
+  { MT_FORM | MT_ADV_CALLBACK | MT_ICON,    I_LOW_INPUT+I_METER,    "Noise Meter",          menu_noise_meter_acb},
+#endif
   { MT_FORM | MT_NONE,     0, NULL, NULL } // sentinel
 };
 #else

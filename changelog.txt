@@ -1,5 +1,6 @@
 DC-Lab 2026-12-23 on V1.4354, for all tinySA Ultra models
-- MEASURE > NOISE METER: the noise power on the IF of a transverter against time, to peak a feed or a dish on the Sun or the Moon. The level in dB relative to ZERO in large digits, an arrow while it rises or falls, the maximum reached and the distance to it. SPEED sets FAST, MEDIUM or SLOW averaging (0.3, 1 or 5 s), also with the jog switch. AUTO SCALE fits the chart, SCALE sets a fixed scale. Starts at 144 MHz, RBW 850 kHz, LNA on, attenuation fixed at 0 dB
+- Noise Meter in the MODE menu, below Calibration Output, also in MEASURE > NOISE METER: the noise power on the IF of a transverter against time, to peak a feed or a dish on the Sun or the Moon. The level in dB relative to ZERO in large digits, an arrow while it rises or falls, the maximum reached and the distance to it. SPEED sets FAST, MEDIUM or SLOW averaging (0.3, 1 or 5 s), also with the jog switch. AUTO SCALE fits the chart, SCALE sets a fixed scale. Starts at 144 MHz, RBW 850 kHz, LNA on, attenuation fixed at 0 dB
+- The MODE menu opens the page at once, from any mode, at the IF used last (144 MHz after power on). EXIT in its menu returns to the MODE menu
 - Console: "measure noise_meter {frequency}"
 
 V1.4354 2026-12-13 For all tinySA Ultra models

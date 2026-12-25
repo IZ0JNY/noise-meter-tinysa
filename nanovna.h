@@ -2009,6 +2009,7 @@ enum {
 extern uint8_t cont_speed;
 extern bool    cont_autoscale;
 extern uint8_t cont_scale;
+extern freq_t continuum_if;
 void continuum_restart(void);
 void continuum_zero(void);
 void continuum_reset_max(void);

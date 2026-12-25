@@ -55,6 +55,9 @@ float *imag = (float *) &spi_buffer[512];
 #endif
 // uint8_t dirty = true;
 uint8_t scandirty = true;
+#ifdef __CONTINUUM__
+freq_t continuum_if = 144000000;         // the IF used last by the noise meter
+#endif
 bool debug_avoid = false;
 bool debug_avoid_second = false;
 bool progress_bar = true;
@@ -6141,6 +6144,8 @@ static volatile int dummy;
     static struct { freq_t f; uint32_t rbw; int atten; float gain; bool lna; } used, now;
     static systime_t last_time;
     now.f = getFrequency(0);
+    if (FREQ_IS_CW())
+      continuum_if = get_sweep_frequency(ST_CW);
     now.rbw = actual_rbw_x10;
     now.atten = setting.attenuate_x2;
     now.gain = setting.external_gain;
