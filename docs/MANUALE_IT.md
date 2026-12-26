@@ -84,6 +84,8 @@ La pagina misura a frequenza fissa con filtro di 850 kHz, preamplificatore acces
 
 **Strumenti adatti:** solo tinySA Ultra e Ultra+. Non va bene per il tinySA base. È stato provato solo su un Ultra+ ZS407, hardware V0.5.4.
 
+Se devi ancora comprarlo, il modello che abbiamo provato è questo: [tinySA Ultra+ ZS407 su Eleshop](https://eleshop.eu/tinysa-ultra-zs-407-spectrum-analyser.html). Controlla sempre la sigla prima di ordinare, perché il tinySA base ha un nome molto simile.
+
 > 📘 **Guida ufficiale tinySA:** [Updating the firmware](https://tinysa.org/wiki/pmwiki.php?n=Main.UpdatingTheFirmware). È in inglese: con il browser puoi farla tradurre in italiano, di solito con il clic destro e "Traduci". Vale anche per Ultra e Ultra+. Qui sotto trovi i passaggi per questo firmware, con la copia di sicurezza che la guida ufficiale non spiega.
 
 ### Cosa ti serve
