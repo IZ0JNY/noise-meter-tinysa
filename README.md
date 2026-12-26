@@ -2,6 +2,8 @@
 
 ### 📖 [Manual in English](docs/MANUAL_EN.md) · [Manuale in italiano](docs/MANUALE_IT.md)
 
+### 🔧 [Install it step by step, from zero](docs/MANUAL_EN.md#installation) · [Installazione passo passo, da zero](docs/MANUALE_IT.md#installazione)
+
 ### ⬇️ [Download the firmware, v1.4-356](https://github.com/IZ0JNY/noise-meter-tinysa/raw/main/firmware/tinySA4_NoiseMeter_v1.4-356.bin)
 
 ![tinySA Ultra+ with the Noise Meter page open](docs/tinysa-noise-meter-photo.jpg)

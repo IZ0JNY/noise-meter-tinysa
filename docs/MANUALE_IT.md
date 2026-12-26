@@ -84,42 +84,146 @@ La pagina misura a frequenza fissa con filtro di 850 kHz, preamplificatore acces
 
 **Strumenti adatti:** solo tinySA Ultra e Ultra+. Non va bene per il tinySA base. È stato provato solo su un Ultra+ ZS407, hardware V0.5.4.
 
-### 1. Metti il tinySA in modalità DFU
+### Cosa ti serve
 
-Spegnilo, collega il cavo USB, tieni premuta la rotellina e riaccendilo. Lo schermo resta nero: è normale.
+- un PC con Windows 10 o 11 a 64 bit
+- un cavo USB che passi anche i dati, non solo la ricarica
+- un cavetto SMA corto, per la calibrazione finale
+- la batteria del tinySA carica
 
-### 2. Fai la copia di sicurezza
+Useremo due programmi gratuiti: **STM32CubeProgrammer** di ST porta il driver USB e fa la copia di sicurezza, **dfu-util** scrive il firmware.
 
-Installa STM32CubeProgrammer, scegli USB e premi Connect. Leggi dall'indirizzo `0x08000000` una dimensione di `0x40000` e salva il file. Da riga di comando:
+### 1. Prepara la cartella e scarica il firmware
+
+1. Apri Esplora file, vai nel disco C: e crea una cartella che si chiama `tinysa`.
+2. Scarica il [firmware Noise Meter v1.4-356](https://github.com/IZ0JNY/noise-meter-tinysa/raw/main/firmware/tinySA4_NoiseMeter_v1.4-356.bin).
+3. Sposta il file `tinySA4_NoiseMeter_v1.4-356.bin` in `C:\tinysa`.
+
+### 2. Scarica STM32CubeProgrammer dal sito ST
+
+1. Apri la [pagina di STM32CubeProgrammer sul sito ST](https://www.st.com/en/development-tools/stm32cubeprog.html).
+2. Premi **Get Software**.
+3. Nella riga per Windows a 64 bit (**STM32CubePrg-W64**) premi **Get latest**.
+4. Accetta la licenza.
+5. Entra con il tuo account ST, oppure registrati. Se compare **Download as a guest**, bastano nome ed email.
+6. Se ST ti manda il link per email, apri il messaggio e scarica da lì. Se non arriva, guarda nella posta indesiderata.
+
+ST cambia spesso questa pagina, quindi qualche pulsante può avere un nome diverso. Se il sito rifiuta la richiesta, spegni la VPN e riprova.
+
+### 3. Installa STM32CubeProgrammer
+
+1. Fai clic destro sul file .zip scaricato e scegli **Estrai tutto**.
+2. Apri la cartella estratta e avvia il programma di installazione, che comincia con `SetupSTM32CubeProgrammer`.
+3. Vai avanti con **Next**, accetta la licenza e lascia le scelte proposte.
+4. Se Windows chiede di installare un driver di STMicroelectronics, accetta: serve per vedere il tinySA.
+
+### 4. Scarica dfu-util 0.11
+
+1. Scarica [dfu-util-0.11-binaries.tar.xz](https://dfu-util.sourceforge.net/releases/dfu-util-0.11-binaries.tar.xz) dal sito ufficiale.
+2. Estrai l'archivio. Con Windows 11 aggiornato basta il clic destro e **Estrai tutto**. Con Windows 10 usa [7-Zip](https://www.7-zip.org/): estrai il file .xz e poi il file .tar che ne esce.
+3. Apri la cartella `dfu-util-0.11-binaries` e poi `win64`.
+4. Copia in `C:\tinysa` i file `dfu-util.exe` e `libusb-1.0.dll`.
+
+Adesso in `C:\tinysa` ci sono tre file: il firmware, `dfu-util.exe` e `libusb-1.0.dll`.
+
+### 5. Metti il tinySA in modalità DFU
+
+1. Spegni il tinySA.
+2. Collegalo al PC con il cavo USB.
+3. Tieni premuta la rotellina e, senza lasciarla, accendilo.
+4. Lascia la rotellina. Lo schermo resta nero: è normale.
+
+### 6. Fai la copia di sicurezza
+
+1. Apri STM32CubeProgrammer.
+2. In alto a destra, nel menu dove c'è scritto ST-LINK, scegli **USB**.
+3. Accanto a **Port** premi il pulsante di aggiornamento. Deve comparire una porta, per esempio USB1.
+4. Premi **Connect**.
+5. In **Address** scrivi `0x08000000` e in **Size** scrivi `0x40000`.
+6. Premi **Read** e aspetta la fine della lettura.
+7. Apri il menu del pulsante **Read**, scegli **Save As** e salva in `C:\tinysa` con il nome `tinySA_originale.bin`.
+8. Ripeti la lettura e salva una seconda copia, `tinySA_originale_2.bin`.
+9. Premi **Disconnect** e chiudi il programma.
+
+Ogni file deve essere di 262144 byte: lo vedi con il clic destro, in **Proprietà**. Dentro c'è anche la tua calibrazione. Conserva una copia anche fuori da questo PC.
+
+> ⚠️ In STM32CubeProgrammer non usare **Full chip erase**: cancella tutto, compresi configurazione e preset.
+
+La stessa lettura si può fare da riga di comando, ed è così che l'abbiamo fatta noi:
 
 ```
 STM32_Programmer_CLI -c port=USB1 -u 0x08000000 0x40000 tinySA_originale.bin
 ```
 
-Il file deve essere di 262144 byte. Leggilo due volte e controlla che le due copie siano identiche. Dentro c'è anche la tua calibrazione.
+### 7. Apri il prompt dei comandi nella cartella
 
-### 3. Scrivi il firmware
+1. In Esplora file apri `C:\tinysa`.
+2. Fai clic sulla barra dell'indirizzo in alto, scrivi `cmd` e premi Invio.
+3. Si apre una finestra nera. La riga deve cominciare con `C:\tinysa>`.
 
-Chiudi STM32CubeProgrammer e usa dfu-util 0.11, dalla cartella del file:
+Controlla che le due copie di sicurezza siano uguali:
+
+```
+fc /b tinySA_originale.bin tinySA_originale_2.bin
+```
+
+Se dice che non ci sono differenze vai avanti. Altrimenti rifai la copia.
+
+### 8. Scrivi il firmware
+
+Controlla che dfu-util veda il tinySA:
+
+```
+dfu-util -l
+```
+
+Devono comparire delle righe con `Found DFU: [0483:df11]`. Se non compaiono, rimetti il tinySA in DFU come al punto 5 e riprova.
+
+Poi copia questo comando nella finestra e premi Invio:
 
 ```
 dfu-util -d 0483:df11 -a 0 -s 0x08000000 -D tinySA4_NoiseMeter_v1.4-356.bin
 ```
 
-Alla fine deve comparire "File downloaded successfully".
+Non staccare il cavo e aspetta la scritta `File downloaded successfully`. Un avviso su "DFU suffix" è normale.
 
-Con STM32CubeProgrammer 2.24.0 la scrittura non è riuscita: vede solo 128 KB di memoria e si ferma con "Operation exceeds memory limits". La lettura invece funziona. Non usare la cancellazione completa della memoria (full chip erase): perderesti configurazione e preset.
+Per scrivere non usare STM32CubeProgrammer: con la versione 2.24.0 si è fermato con "Operation exceeds memory limits", perché vede solo 128 KB di memoria.
 
-Sul PC della prova il tinySA in DFU usava il driver WinUSB di STMicroelectronics e non è servito cambiarlo.
-
-### 4. Riavvia e calibra
+### 9. Riavvia e controlla
 
 1. Spegni il tinySA e riaccendilo senza premere la rotellina.
-2. In CONFIG > VERSION controlla che compaia `v1.4-356`.
-3. Collega CAL a RF con un cavo SMA corto.
-4. Esegui CONFIG > SELF TEST e poi CONFIG > LEVEL CAL.
+2. Nella schermata iniziale deve esserci la quarta riga, **Noise Meter**.
+3. In CONFIG > VERSION controlla che compaia `v1.4-356`.
+
+![La schermata iniziale con la riga Noise Meter](start-screen.png)
+
+### 10. Calibra
+
+1. Collega CAL a RF con il cavetto SMA.
+2. Esegui CONFIG > SELF TEST e aspetta la fine.
+3. Apri CONFIG > LEVEL CAL e scegli la prima riga, **CALIBRATE 100kHz to 7.370GHz**. La frequenza scritta cambia con il modello.
+4. Mentre lavora compare "Calibration busy". Aspetta che finisca e togli il cavetto.
+
+![Il menu LEVEL CAL, con il cavetto fra CAL e RF](level-cal-menu.jpg)
+
+*Il menu LEVEL CAL, con il cavetto fra CAL e RF.*
+
+![La calibrazione in corso](level-cal-running.jpg)
+
+*La calibrazione in corso.*
 
 Se arrivi da una versione vecchia, le impostazioni possono tornare a quelle di fabbrica. Se il tocco è impreciso, usa CONFIG > TOUCH > TOUCH CAL.
+
+### Se qualcosa non va
+
+| Problema | Cosa fare |
+| --- | --- |
+| In STM32CubeProgrammer non compare nessuna porta USB | Controlla che lo schermo sia nero, prova un altro cavo e un'altra presa USB, poi premi di nuovo aggiorna |
+| Il PC ancora non vede il tinySA | Avvia `STM32 Bootloader.bat`, nella cartella `Drivers\DFU_Driver` di STM32CubeProgrammer, e ricollega il tinySA |
+| `dfu-util` non è riconosciuto come comando | La finestra non è aperta in `C:\tinysa`, oppure manca `dfu-util.exe` |
+| dfu-util vede il tinySA ma non riesce ad aprirlo | Chiudi STM32CubeProgrammer e riprova |
+| La scrittura si interrompe | Rimetti il tinySA in DFU e ripeti il punto 8. La modalità DFU funziona anche se il firmware è incompleto |
+| Dopo il riavvio lo schermo resta nero | Spegni e riaccendi senza toccare la rotellina. Se resta nero, rimetti la copia di sicurezza |
 
 ### Se la porta USB cambia
 
@@ -131,7 +235,11 @@ Se il tinySA ha già la versione 1.4-245 o una successiva, il firmware ufficiale
 
 ### Tornare indietro
 
-Rimetti il tinySA in DFU e scrivi con dfu-util il file della copia di sicurezza, con lo stesso comando del punto 3.
+Rimetti il tinySA in DFU e scrivi con dfu-util il file della copia di sicurezza, dalla cartella `C:\tinysa`:
+
+```
+dfu-util -d 0483:df11 -a 0 -s 0x08000000 -D tinySA_originale.bin
+```
 
 ## Cosa è stato provato
 
