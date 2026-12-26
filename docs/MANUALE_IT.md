@@ -84,6 +84,8 @@ La pagina misura a frequenza fissa con filtro di 850 kHz, preamplificatore acces
 
 **Strumenti adatti:** solo tinySA Ultra e Ultra+. Non va bene per il tinySA base. È stato provato solo su un Ultra+ ZS407, hardware V0.5.4.
 
+> 📘 **Guida ufficiale tinySA:** [Updating the firmware](https://tinysa.org/wiki/pmwiki.php?n=Main.UpdatingTheFirmware). È in inglese: con il browser puoi farla tradurre in italiano, di solito con il clic destro e "Traduci". Vale anche per Ultra e Ultra+. Qui sotto trovi i passaggi per questo firmware, con la copia di sicurezza che la guida ufficiale non spiega.
+
 ### Cosa ti serve
 
 - un PC con Windows 10 o 11 a 64 bit
@@ -133,6 +135,10 @@ Adesso in `C:\tinysa` ci sono tre file: il firmware, `dfu-util.exe` e `libusb-1.
 3. Tieni premuta la rotellina e, senza lasciarla, accendilo.
 4. Lascia la rotellina. Lo schermo resta nero: è normale.
 
+![Illustrazione: come entrare in modalità DFU](install-dfu-it.png)
+
+*Illustrazione, non una foto.*
+
 ### 6. Fai la copia di sicurezza
 
 1. Apri STM32CubeProgrammer.
@@ -144,6 +150,10 @@ Adesso in `C:\tinysa` ci sono tre file: il firmware, `dfu-util.exe` e `libusb-1.
 7. Apri il menu del pulsante **Read**, scegli **Save As** e salva in `C:\tinysa` con il nome `tinySA_originale.bin`.
 8. Ripeti la lettura e salva una seconda copia, `tinySA_originale_2.bin`.
 9. Premi **Disconnect** e chiudi il programma.
+
+![Illustrazione: i comandi di STM32CubeProgrammer per la copia di sicurezza](install-backup-it.png)
+
+*Illustrazione semplificata, non una schermata del programma.*
 
 Ogni file deve essere di 262144 byte: lo vedi con il clic destro, in **Proprietà**. Dentro c'è anche la tua calibrazione. Conserva una copia anche fuori da questo PC.
 
@@ -186,6 +196,10 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000 -D tinySA4_NoiseMeter_v1.4-356.bin
 ```
 
 Non staccare il cavo e aspetta la scritta `File downloaded successfully`. Un avviso su "DFU suffix" è normale.
+
+![Illustrazione: la finestra dei comandi con dfu-util](install-write-it.png)
+
+*Illustrazione con testo abbreviato, non una schermata.*
 
 Per scrivere non usare STM32CubeProgrammer: con la versione 2.24.0 si è fermato con "Operation exceeds memory limits", perché vede solo 128 KB di memoria.
 

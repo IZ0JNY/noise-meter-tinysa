@@ -84,6 +84,8 @@ The page measures at a fixed frequency with the 850 kHz filter, the preamplifier
 
 **Suitable instruments:** tinySA Ultra and Ultra+ only. It is not for the tinySA basic. It was tested only on an Ultra+ ZS407, hardware V0.5.4.
 
+> 📘 **Official tinySA guide:** [Updating the firmware](https://tinysa.org/wiki/pmwiki.php?n=Main.UpdatingTheFirmware). It also covers Ultra and Ultra+. Below are the steps for this firmware, with the backup that the official guide does not explain.
+
 ### What you need
 
 - a PC with 64-bit Windows 10 or 11
@@ -133,6 +135,10 @@ Now `C:\tinysa` holds three files: the firmware, `dfu-util.exe` and `libusb-1.0.
 3. Hold the jog wheel pressed and, without releasing it, switch it on.
 4. Release the jog wheel. The screen stays black: this is normal.
 
+![Illustration: how to enter DFU mode](install-dfu-en.png)
+
+*Illustration, not a photo.*
+
 ### 6. Make the backup
 
 1. Open STM32CubeProgrammer.
@@ -144,6 +150,10 @@ Now `C:\tinysa` holds three files: the firmware, `dfu-util.exe` and `libusb-1.0.
 7. Open the menu of the **Read** button, choose **Save As** and save to `C:\tinysa` as `tinySA_original.bin`.
 8. Read again and save a second copy, `tinySA_original_2.bin`.
 9. Press **Disconnect** and close the program.
+
+![Illustration: the STM32CubeProgrammer controls for the backup](install-backup-en.png)
+
+*Simplified illustration, not a screenshot of the program.*
 
 Each file must be 262144 bytes long: right-click it and look in **Properties**. It also holds your calibration. Keep a copy outside this PC too.
 
@@ -186,6 +196,10 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000 -D tinySA4_NoiseMeter_v1.4-356.bin
 ```
 
 Do not unplug the cable and wait for `File downloaded successfully`. A warning about the "DFU suffix" is normal.
+
+![Illustration: the command window with dfu-util](install-write-en.png)
+
+*Illustration with shortened text, not a screenshot.*
 
 Do not use STM32CubeProgrammer for writing: version 2.24.0 stopped with "Operation exceeds memory limits", because it sees only 128 KB of memory.
 
